@@ -60,6 +60,46 @@ namespace
 
         return appearance;
     }
+
+    ExperimentLabelLayout parseLabelLayout(const QString& layout)
+    {
+        if (layout.compare(QStringLiteral("double"), Qt::CaseInsensitive) == 0) {
+            return ExperimentLabelLayout::DoubleLine;
+        }
+
+        return ExperimentLabelLayout::SingleCenter;
+    }
+
+    ExperimentMatterState parseMatterState(const QString& state)
+    {
+        const QString normalized = state.trimmed().toLower();
+        if (normalized == QStringLiteral("solid")
+            || normalized == QStringLiteral("s")) {
+            return ExperimentMatterState::Solid;
+        }
+        if (normalized == QStringLiteral("liquid")
+            || normalized == QStringLiteral("l")) {
+            return ExperimentMatterState::Liquid;
+        }
+        if (normalized == QStringLiteral("gas")
+            || normalized == QStringLiteral("g")) {
+            return ExperimentMatterState::Gas;
+        }
+
+        return ExperimentMatterState::Unknown;
+    }
+
+    ExperimentMatterState fallbackMatterStateForBodyType(const QString& bodyType)
+    {
+        if (bodyType == QStringLiteral("gas_bottle")) {
+            return ExperimentMatterState::Gas;
+        }
+        if (bodyType == QStringLiteral("wide_bottle")) {
+            return ExperimentMatterState::Solid;
+        }
+
+        return ExperimentMatterState::Liquid;
+    }
 }
 
 QString ExperimentCardInfo::searchText() const
@@ -99,8 +139,9 @@ ExperimentParseResult ExperimentParser::parseExperiment(const QByteArray& data) 
     experiment.rawJson = data;
     experiment.schema = objectString(root, QStringLiteral("schema"));
     experiment.card = parseExperimentCard(root);
-    experiment.labwares = parseLabwares(root);
     experiment.chemicals = parseChemicals(root);
+    experiment.labwares = parseLabwares(root);
+    resolveLabwareSubstances(experiment.labwares, experiment.chemicals);
     experiment.expressions = parseExpressions(root);
 
     if (experiment.card.id.isEmpty()) {
@@ -205,6 +246,7 @@ QList<ExperimentLabwareInfo> ExperimentParser::parseLabwares(const QJsonObject& 
         labware.style = objectString(data, QStringLiteral("style"));
         labware.chemicalIds = stringArray(data.value(QStringLiteral("chemicals")).toArray());
         labware.label.layout = objectString(label, QStringLiteral("layout"));
+        labware.label.layoutType = parseLabelLayout(labware.label.layout);
         labware.label.centerText = objectString(label, QStringLiteral("centerText"));
         labware.label.topText = objectString(label, QStringLiteral("topText"));
         labware.label.bottomText = objectString(label, QStringLiteral("bottomText"));
@@ -236,6 +278,7 @@ QHash<QString, ExperimentChemicalInfo> ExperimentParser::parseChemicals(
         chemical.id = objectString(object, QStringLiteral("id"));
         chemical.name = objectString(object, QStringLiteral("name"), chemical.id);
         chemical.state = objectString(object, QStringLiteral("state"));
+        chemical.stateType = parseMatterState(chemical.state);
 
         chemical.appearance = parseAppearance(object.value(QStringLiteral("appearance")));
 
@@ -254,4 +297,38 @@ QHash<QString, ExperimentChemicalInfo> ExperimentParser::parseChemicals(
 QStringList ExperimentParser::parseExpressions(const QJsonObject& root) const
 {
     return stringArray(root.value(QStringLiteral("expressions")).toArray());
+}
+
+void ExperimentParser::resolveLabwareSubstances(
+    QList<ExperimentLabwareInfo>& labwares,
+    const QHash<QString, ExperimentChemicalInfo>& chemicals) const
+{
+    for (ExperimentLabwareInfo& labware : labwares) {
+        labware.substances.clear();
+        labware.substances.reserve(labware.chemicalIds.size());
+
+        for (const QString& chemicalId : labware.chemicalIds) {
+            const QString id = chemicalId.trimmed();
+            if (id.isEmpty()) {
+                continue;
+            }
+
+            const auto chemicalIt = chemicals.constFind(id);
+            const bool hasChemical = chemicalIt != chemicals.cend();
+
+            ExperimentSubstanceInfo substance;
+            substance.chemicalId = id;
+            substance.displayName = hasChemical && !chemicalIt.value().name.isEmpty()
+                ? chemicalIt.value().name
+                : id;
+            substance.state = hasChemical && chemicalIt.value().stateType != ExperimentMatterState::Unknown
+                ? chemicalIt.value().stateType
+                : fallbackMatterStateForBodyType(labware.bodyType);
+            substance.color = hasChemical
+                ? chemicalIt.value().appearance.color
+                : QColor();
+
+            labware.substances.push_back(substance);
+        }
+    }
 }

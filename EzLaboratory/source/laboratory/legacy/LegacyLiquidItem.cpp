@@ -1,11 +1,11 @@
-#include "LiquidItem.h"
+#include "LegacyLiquidItem.h"
 
 #include <QPainter>
 #include <QTimer>
 #include <QVariantAnimation>
 #include <QtMath>
 
-LiquidItem::LiquidItem(QGraphicsItem* parent)
+LegacyLiquidItem::LegacyLiquidItem(QGraphicsItem* parent)
     : QGraphicsObject(parent)
 {
     setAcceptedMouseButtons(Qt::NoButton);
@@ -14,7 +14,7 @@ LiquidItem::LiquidItem(QGraphicsItem* parent)
 
     m_timer = new QTimer(this);
     m_timer->setInterval(16);
-    connect(m_timer, &QTimer::timeout, this, &LiquidItem::tick);
+    connect(m_timer, &QTimer::timeout, this, &LegacyLiquidItem::tick);
     m_timer->start();
 
     m_colorAnimation = new QVariantAnimation(this);
@@ -24,16 +24,16 @@ LiquidItem::LiquidItem(QGraphicsItem* parent)
         });
 }
 
-LiquidItem::~LiquidItem()
+LegacyLiquidItem::~LegacyLiquidItem()
 {
 }
 
-QRectF LiquidItem::boundingRect() const
+QRectF LegacyLiquidItem::boundingRect() const
 {
     return m_containerRect;
 }
 
-void LiquidItem::paint(QPainter* painter,
+void LegacyLiquidItem::paint(QPainter* painter,
     const QStyleOptionGraphicsItem*,
     QWidget*)
 {
@@ -50,42 +50,42 @@ void LiquidItem::paint(QPainter* painter,
     painter->restore();
 }
 
-void LiquidItem::setContainerRect(const QRectF& rect)
+void LegacyLiquidItem::setContainerRect(const QRectF& rect)
 {
     prepareGeometryChange();
     m_containerRect = rect;
     update();
 }
 
-void LiquidItem::setClipPath(const QPainterPath& path)
+void LegacyLiquidItem::setClipPath(const QPainterPath& path)
 {
     m_clipPath = path;
     update();
 }
 
-void LiquidItem::setFillRatio(qreal ratio)
+void LegacyLiquidItem::setFillRatio(qreal ratio)
 {
     m_fillRatio = qBound(0.0, ratio, 1.0);
     update();
 }
 
-qreal LiquidItem::fillRatio() const
+qreal LegacyLiquidItem::fillRatio() const
 {
     return m_fillRatio;
 }
 
-void LiquidItem::setColor(const QColor& color)
+void LegacyLiquidItem::setColor(const QColor& color)
 {
     m_color = color;
     update();
 }
 
-QColor LiquidItem::color() const
+QColor LegacyLiquidItem::color() const
 {
     return m_color;
 }
 
-void LiquidItem::startColorTransition(const QColor& targetColor, int durationMs)
+void LegacyLiquidItem::startColorTransition(const QColor& targetColor, int durationMs)
 {
     if (!m_colorAnimation) {
         return;
@@ -98,12 +98,12 @@ void LiquidItem::startColorTransition(const QColor& targetColor, int durationMs)
     m_colorAnimation->start();
 }
 
-void LiquidItem::setWaveEnabled(bool enabled)
+void LegacyLiquidItem::setWaveEnabled(bool enabled)
 {
     m_waveEnabled = enabled;
 }
 
-void LiquidItem::tick()
+void LegacyLiquidItem::tick()
 {
     const QGraphicsItem* p = parentItem();
     if (!p) {
@@ -157,7 +157,7 @@ void LiquidItem::tick()
     update();
 }
 
-QPainterPath LiquidItem::buildLiquidPath() const
+QPainterPath LegacyLiquidItem::buildLiquidPath() const
 {
     QPainterPath path;
     if (m_containerRect.isEmpty()) {

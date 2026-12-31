@@ -2,7 +2,7 @@
 
 #include "LabItem.h"
 
-class LiquidItem;
+class LegacyLiquidItem;
 class QVariantAnimation;
 
 class AbstractLiquidContainerItem : public LabItem
@@ -37,13 +37,13 @@ public:
     void clearContainedChemicalIds();
 
 protected:
-    void initializeLiquid(LiquidItem* liquid);
+    void initializeLiquid(LegacyLiquidItem* liquid);
     void refreshLiquidGeometry();
 
     void ensureLiquidCreated();
     void destroyLiquid();
 
-    virtual LiquidItem* createLiquidItem();
+    virtual LegacyLiquidItem* createLiquidItem();
 
     virtual QRectF liquidRectLocal() const = 0;
     virtual QColor defaultLiquidColor() const;
@@ -51,7 +51,7 @@ protected:
     virtual QPainterPath liquidClipPathLocal() const;
 
 private:
-    LiquidItem* m_liquidItem = nullptr;
+    LegacyLiquidItem* m_liquidItem = nullptr;
     QVariantAnimation* m_swayAnimation = nullptr;
 
     bool m_liquidRenderingEnabled = false;

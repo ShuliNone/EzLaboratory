@@ -8,6 +8,20 @@
 #include <QString>
 #include <QStringList>
 
+enum class ExperimentMatterState
+{
+    Unknown,
+    Solid,
+    Liquid,
+    Gas,
+};
+
+enum class ExperimentLabelLayout
+{
+    SingleCenter,
+    DoubleLine,
+};
+
 struct ExperimentCardInfo
 {
     QString id;
@@ -23,6 +37,7 @@ struct ExperimentCardInfo
 struct ExperimentLabelInfo
 {
     QString layout;
+    ExperimentLabelLayout layoutType = ExperimentLabelLayout::SingleCenter;
     QString centerText;
     QString topText;
     QString bottomText;
@@ -40,9 +55,18 @@ struct ExperimentChemicalInfo
     QString id;
     QString name;
     QString state;
+    ExperimentMatterState stateType = ExperimentMatterState::Unknown;
     ExperimentChemicalAppearance appearance;
     double density = 0.0;
     bool hasDensity = false;
+};
+
+struct ExperimentSubstanceInfo
+{
+    QString chemicalId;
+    QString displayName;
+    ExperimentMatterState state = ExperimentMatterState::Unknown;
+    QColor color;
 };
 
 struct ExperimentLabwareInfo
@@ -55,6 +79,7 @@ struct ExperimentLabwareInfo
     int limit = 0;
     ExperimentLabelInfo label;
     QStringList chemicalIds;
+    QList<ExperimentSubstanceInfo> substances;
 };
 
 struct ExperimentDefinition
@@ -87,4 +112,6 @@ private:
     QList<ExperimentLabwareInfo> parseLabwares(const QJsonObject& root) const;
     QHash<QString, ExperimentChemicalInfo> parseChemicals(const QJsonObject& root) const;
     QStringList parseExpressions(const QJsonObject& root) const;
+    void resolveLabwareSubstances(QList<ExperimentLabwareInfo>& labwares,
+        const QHash<QString, ExperimentChemicalInfo>& chemicals) const;
 };

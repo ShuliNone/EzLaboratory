@@ -1,0 +1,109 @@
+{
+  "schema": "ezlab.experiment.v1",
+  "id": "demo.h2so4_naoh",
+  "title": "硫酸与氢氧化钠的中和反应",
+  "summary": "将稀硫酸和氢氧化钠溶液加入烧杯，观察酸碱中和后生成硫酸钠和水的过程。",
+  "cover": "",
+  "tags": [
+    "酸碱中和",
+    "溶液反应"
+  ],
+  "labwares": [
+    {
+      "id": "beaker.main",
+      "type": {
+        "body": "beaker",
+        "plug": ""
+      },
+      "name": "反应烧杯",
+      "limit": 1,
+      "data": {
+        "label": {
+          "layout": "single",
+          "centerText": "反应",
+          "topText": "",
+          "bottomText": ""
+        },
+        "chemicals": [],
+        "style": "clear-glass"
+      }
+    },
+    {
+      "id": "bottle.h2so4",
+      "type": {
+        "body": "narrow_bottle",
+        "plug": "narrow_plug"
+      },
+      "name": "稀硫酸",
+      "limit": 1,
+      "data": {
+        "label": {
+          "layout": "double",
+          "centerText": "",
+          "topText": "H2SO4",
+          "bottomText": "稀硫酸"
+        },
+        "chemicals": [
+          "chem.h2so4"
+        ],
+        "style": "acid-liquid"
+      }
+    },
+    {
+      "id": "bottle.naoh",
+      "type": {
+        "body": "narrow_bottle",
+        "plug": "narrow_plug"
+      },
+      "name": "氢氧化钠溶液",
+      "limit": 1,
+      "data": {
+        "label": {
+          "layout": "double",
+          "centerText": "",
+          "topText": "NaOH",
+          "bottomText": "氢氧化钠"
+        },
+        "chemicals": [
+          "chem.naoh"
+        ],
+        "style": "base-liquid"
+      }
+    }
+  ],
+  "chemicals": [
+    {
+      "id": "chem.h2so4",
+      "name": "稀硫酸",
+      "state": "liquid",
+      "appearance": {
+        "kind": "color",
+        "value": "#B8D8FFFF"
+      },
+      "density": 1.10
+    },
+    {
+      "id": "chem.naoh",
+      "name": "氢氧化钠溶液",
+      "state": "liquid",
+      "appearance": {
+        "kind": "color",
+        "value": "#D6F8FFFF"
+      },
+      "density": 1.05
+    },
+    {
+      "id": "chem.na2so4",
+      "name": "硫酸钠溶液",
+      "state": "liquid",
+      "appearance": {
+        "kind": "color",
+        "value": "#EAF4FFFF"
+      },
+      "density": 1.08
+    }
+  ],
+  "expressions": [
+    "contains(beaker.main, chem.h2so4) && contains(beaker.main, chem.naoh) -> setAppearance(beaker.main, chem.na2so4)"
+  ]
+}

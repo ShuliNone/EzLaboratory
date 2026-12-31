@@ -1,6 +1,6 @@
 #include "MainWindow.h"
 
-#include "EzLaboratory.h"
+#include "Laboratory.h"
 #include "ExperimentReader.h"
 #include "HistoryPage.h"
 #include "HomePage.h"
@@ -64,7 +64,7 @@ MainWindow::MainWindow(QWidget *parent)
     setupHomePage();
     setupUserPages();
     setupSettingsPage();
-    setupLaboratoryPage();
+    setupLaboratory();
     setupLaboratoryBackButton();
     setupResizeHandles();
     setMainContentPage(MainContentPage::Experiments);
@@ -387,7 +387,7 @@ void MainWindow::openExperiment(const QString& id)
         return;
     }
 
-    m_laboratoryPage->initializeExperiment(experiment.value());
+    m_laboratory->initializeExperiment(experiment.value());
     m_pageBeforeLaboratory = m_mainContentPage == MainContentPage::Laboratory
         ? MainContentPage::Experiments
         : m_mainContentPage;
@@ -426,10 +426,10 @@ void MainWindow::setupSettingsPage()
     });
 }
 
-void MainWindow::setupLaboratoryPage()
+void MainWindow::setupLaboratory()
 {
-    m_laboratoryPage = new EzLaboratory(ui->mainContentStack);
-    ui->mainContentStack->addWidget(m_laboratoryPage);
+    m_laboratory = new Laboratory(ui->mainContentStack);
+    ui->mainContentStack->addWidget(m_laboratory);
 }
 
 void MainWindow::setupLaboratoryBackButton()
@@ -468,7 +468,7 @@ void MainWindow::setMainContentPage(MainContentPage page)
     ui->searchFrame->setVisible(!laboratoryVisible);
 
     if (laboratoryVisible) {
-        ui->mainContentStack->setCurrentWidget(m_laboratoryPage);
+        ui->mainContentStack->setCurrentWidget(m_laboratory);
     } else {
         ui->mainContentStack->setCurrentWidget(ui->workspace);
         if (page == MainContentPage::Experiments) {

@@ -1,0 +1,78 @@
+{
+  "schema": "ezlab.experiment.v1",
+  "id": "demo.gas_visual_test",
+  "title": "气体可视化测试",
+  "summary": "放置两只集气瓶，观察有色气体在瓶身内部充满显示、淡雾叠加和粒子漂浮效果。",
+  "cover": "",
+  "tags": [
+    "气体",
+    "可视化测试"
+  ],
+  "labwares": [
+    {
+      "id": "gas.chlorine",
+      "type": {
+        "body": "gas_bottle",
+        "plug": "wide_plug"
+      },
+      "name": "氯气集气瓶",
+      "limit": 1,
+      "data": {
+        "label": {
+          "layout": "double",
+          "centerText": "",
+          "topText": "Cl2",
+          "bottomText": "氯气"
+        },
+        "chemicals": [
+          "chem.cl2"
+        ],
+        "style": "gas-yellow-green"
+      }
+    },
+    {
+      "id": "gas.no2",
+      "type": {
+        "body": "gas_bottle",
+        "plug": "wide_plug"
+      },
+      "name": "二氧化氮集气瓶",
+      "limit": 1,
+      "data": {
+        "label": {
+          "layout": "double",
+          "centerText": "",
+          "topText": "NO2",
+          "bottomText": "二氧化氮"
+        },
+        "chemicals": [
+          "chem.no2"
+        ],
+        "style": "gas-brown"
+      }
+    }
+  ],
+  "chemicals": [
+    {
+      "id": "chem.cl2",
+      "name": "氯气",
+      "state": "gas",
+      "appearance": {
+        "kind": "color",
+        "value": "#BFD85EA8"
+      },
+      "density": 3.21
+    },
+    {
+      "id": "chem.no2",
+      "name": "二氧化氮",
+      "state": "gas",
+      "appearance": {
+        "kind": "color",
+        "value": "#B45A2CAA"
+      },
+      "density": 1.88
+    }
+  ],
+  "expressions": []
+}

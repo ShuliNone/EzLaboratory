@@ -13,7 +13,7 @@ namespace Ui { class MainWindowClass; };
 QT_END_NAMESPACE
 
 class ExperimentReader;
-class EzLaboratory;
+class Laboratory;
 class QEvent;
 class HistoryPage;
 class HomePage;
@@ -76,7 +76,7 @@ private:
     void setupHomePage();
     void setupUserPages();
     void setupSettingsPage();
-    void setupLaboratoryPage();
+    void setupLaboratory();
     void setupLaboratoryBackButton();
     void positionLaboratoryBackButton();
     void openUserPage(MainContentPage page);
@@ -90,7 +90,7 @@ private:
     ProfilePage* m_profilePage = nullptr;
     HistoryPage* m_historyPage = nullptr;
     SettingsPage* m_settingsPage = nullptr;
-    EzLaboratory* m_laboratoryPage = nullptr;
+    Laboratory* m_laboratory = nullptr;
     TopBarBackButton* m_backButton = nullptr;
     QList<QWidget*> m_resizeHandles;
     QHash<QString, ExperimentDefinition> m_experimentCache;

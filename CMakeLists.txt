@@ -28,6 +28,11 @@ set(CMAKE_AUTORCC ON)
 set(APP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/EzLaboratory")
 set(SOURCE_DIR "${APP_DIR}/source")
 set(RESOURCE_DIR "${APP_DIR}/resources")
+set(VENDOR_DIR "${APP_DIR}/vendor")
+set(OPENCV_VENDOR_DIR "${VENDOR_DIR}/opencv")
+set(OpenCV_DIR "${OPENCV_VENDOR_DIR}/build/x64/vc16/lib" CACHE PATH "Vendored OpenCV CMake package directory")
+find_package(OpenCV REQUIRED COMPONENTS core imgproc imgcodecs)
+set(OPENCV_RUNTIME_DIR "${OPENCV_VENDOR_DIR}/build/x64/vc16/bin")
 
 file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS
     "${SOURCE_DIR}/*.cpp"
@@ -40,6 +45,9 @@ file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS
 file(GLOB_RECURSE APP_UI_FILES CONFIGURE_DEPENDS
     "${SOURCE_DIR}/*.ui"
 )
+
+list(FILTER APP_SOURCES EXCLUDE REGEX "/laboratory/legacy/")
+list(FILTER APP_UI_FILES EXCLUDE REGEX "/laboratory/legacy/")
 
 file(GLOB_RECURSE APP_ASSETS CONFIGURE_DEPENDS
     "${RESOURCE_DIR}/*.ico"
@@ -91,6 +99,7 @@ list(REMOVE_DUPLICATES APP_INCLUDE_DIRS)
 
 target_include_directories(EzLaboratory PRIVATE ${APP_INCLUDE_DIRS})
 target_include_directories(EzLaboratory PRIVATE "${APP_GENERATED_UI_DIR}")
+target_include_directories(EzLaboratory PRIVATE ${OpenCV_INCLUDE_DIRS})
 
 target_compile_definitions(EzLaboratory PRIVATE
     NOMINMAX
@@ -108,6 +117,7 @@ target_link_libraries(EzLaboratory PRIVATE
     Qt6::Widgets
     Qt6::Svg
     Qt6::Network
+    ${OpenCV_LIBS}
 )
 
 set_target_properties(EzLaboratory PROPERTIES
@@ -122,6 +132,16 @@ if(WIN32 AND TARGET Qt6::windeployqt)
             --no-opengl-sw
             --no-compiler-runtime
             "$<TARGET_FILE:EzLaboratory>"
+        VERBATIM
+    )
+endif()
+
+if(WIN32)
+    add_custom_command(TARGET EzLaboratory POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${OPENCV_RUNTIME_DIR}/opencv_world4130.dll"
+            "${OPENCV_RUNTIME_DIR}/opencv_world4130d.dll"
+            "$<TARGET_FILE_DIR:EzLaboratory>"
         VERBATIM
     )
 endif()

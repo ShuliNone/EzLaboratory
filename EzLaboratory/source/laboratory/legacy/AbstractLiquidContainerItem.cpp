@@ -1,5 +1,5 @@
 #include "AbstractLiquidContainerItem.h"
-#include "LiquidItem.h"
+#include "LegacyLiquidItem.h"
 
 #include <QImage>
 #include <QPainterPath>
@@ -81,7 +81,7 @@ void AbstractLiquidContainerItem::ensureLiquidCreated()
         return;
     }
 
-    LiquidItem* liquid = createLiquidItem();
+    LegacyLiquidItem* liquid = createLiquidItem();
     if (!liquid) {
         return;
     }
@@ -99,12 +99,12 @@ void AbstractLiquidContainerItem::destroyLiquid()
     m_liquidItem = nullptr;
 }
 
-LiquidItem* AbstractLiquidContainerItem::createLiquidItem()
+LegacyLiquidItem* AbstractLiquidContainerItem::createLiquidItem()
 {
-    return new LiquidItem(this);
+    return new LegacyLiquidItem(this);
 }
 
-void AbstractLiquidContainerItem::initializeLiquid(LiquidItem* liquid)
+void AbstractLiquidContainerItem::initializeLiquid(LegacyLiquidItem* liquid)
 {
     if (!liquid) {
         return;

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>EzLaboratoryClass</class>
- <widget class="QWidget" name="EzLaboratoryClass">
+ <class>Laboratory</class>
+ <widget class="QWidget" name="Laboratory">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -20,7 +20,7 @@
    <string>EzLaboratory</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">QWidget#EzLaboratoryClass {
+   <string notr="true">QWidget#Laboratory {
     background: #EEF3F5;
 }
 
@@ -42,7 +42,7 @@ QGraphicsView#graphicsViewLab {
     border-radius: 8px;
 }
 
-QListView#labwareList {
+LabwareSidebar#labwareSidebar {
     color: #1F2A37;
     background: #F8FBFC;
     border: 1px solid #DCE5EA;
@@ -51,17 +51,9 @@ QListView#labwareList {
     outline: none;
 }
 
-QListView#labwareList::item {
+LabwareSidebar#labwareSidebar QScrollArea {
+    background: transparent;
     border: none;
-    background: transparent;
-}
-
-QListView#labwareList::item:hover {
-    background: transparent;
-}
-
-QListView#labwareList::item:selected {
-    background: transparent;
 }
 
 QScrollBar:vertical {
@@ -116,7 +108,7 @@ QScrollBar::sub-page:vertical {
         </widget>
        </item>
        <item>
-        <widget class="LabwareListView" name="labwareList">
+        <widget class="LabwareSidebar" name="labwareSidebar">
          <property name="minimumSize">
           <size>
            <width>0</width>
@@ -135,7 +127,7 @@ QScrollBar::sub-page:vertical {
      </widget>
     </item>
     <item>
-     <widget class="LabGraphicsView" name="graphicsViewLab">
+     <widget class="LabSceneView" name="graphicsViewLab">
       <property name="minimumSize">
        <size>
         <width>526</width>
@@ -149,14 +141,14 @@ QScrollBar::sub-page:vertical {
  <layoutdefault spacing="6" margin="11"/>
  <customwidgets>
   <customwidget>
-   <class>LabGraphicsView</class>
+   <class>LabSceneView</class>
    <extends>QGraphicsView</extends>
-   <header>LabGraphicsView.h</header>
+   <header>scene/LabSceneView.h</header>
   </customwidget>
   <customwidget>
-   <class>LabwareListView</class>
-   <extends>QListView</extends>
-   <header>LabwareListView.h</header>
+   <class>LabwareSidebar</class>
+   <extends>QWidget</extends>
+   <header>widgets/LabwareSidebar.h</header>
   </customwidget>
  </customwidgets>
  <resources>

@@ -1,13 +1,17 @@
 #pragma once
 
-#include <QGraphicsObject>
+#include "RenderObject/RenderObject.h"
+#include "SubstanceObject/SubstanceObject.h"
+
 #include <QColor>
-#include <QPainterPath>
+#include <QGraphicsObject>
+#include <QPointF>
 
 class QTimer;
-class QVariantAnimation;
 
 class LiquidItem : public QGraphicsObject
+    , public RenderObject
+    , public SubstanceObject
 {
     Q_OBJECT
 
@@ -20,34 +24,30 @@ public:
         const QStyleOptionGraphicsItem* option,
         QWidget* widget = nullptr) override;
 
-    void setContainerRect(const QRectF& rect);
-    void setClipPath(const QPainterPath& path);
-
-    void setFillRatio(qreal ratio);
     qreal fillRatio() const;
+    void setFillRatio(qreal ratio);
 
-    void setColor(const QColor& color);
     QColor color() const;
+    void setColor(const QColor& color);
 
-    void startColorTransition(const QColor& targetColor, int durationMs = 2000);
-
+    bool waveEnabled() const;
     void setWaveEnabled(bool enabled);
 
-private slots:
-    void tick();
+protected:
+    void onAreaAboutToChange() override;
+    void onAreaChanged() override;
+    void onClipEnabledChanged(bool enabled) override;
+    void onSimulationStep(qreal deltaSeconds) override;
+    void onSubstanceChanged(SubstanceChange change) override;
+    QPainterPath effectiveCollisionPath() const override;
 
 private:
     QPainterPath buildLiquidPath() const;
+    void refreshColorFromSubstances();
 
-private:
-    QRectF m_containerRect;
-    QPainterPath m_clipPath;
-
-    QColor m_color = QColor(80, 140, 255, 150);
-    qreal m_fillRatio = 0.55;
-
+    QColor m_color = QColor(80, 140, 255, 140);
+    qreal m_fillRatio = 0.0;
     bool m_waveEnabled = true;
-
     qreal m_wavePhase = 0.0;
     qreal m_waveVelocity = 0.0;
     qreal m_waveAmplitude = 0.0;
@@ -55,7 +55,5 @@ private:
     qreal m_lastParentRotation = 0.0;
     QPointF m_lastParentScenePos;
     bool m_hasLastParentScenePos = false;
-
     QTimer* m_timer = nullptr;
-    QVariantAnimation* m_colorAnimation = nullptr;
 };
